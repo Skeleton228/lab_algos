@@ -4,7 +4,7 @@
 #include <time.h>
 #include <windows.h>
 
-#define V 3 // Число вершин графа (от 1 до 6)
+#define V 6 // Число вершин графа (от 1 до 6)
 
 int main()
 {
