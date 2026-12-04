@@ -52,6 +52,7 @@ void free_list(GraphList* g) {
     g->array = NULL;
     g->N = 0;
 }
+
 void generate_graph(GraphMat* gMat, GraphList* gList, int N, int p) {
     free_mat(gMat);
     free_list(gList);
@@ -114,13 +115,13 @@ void print_dist(int start, int* dist, int N) {
     printf("Вектор расстояний DIST от вершины %d:\n", start + 1);
     for (int i = 0; i < N; i++) {
         if (dist[i] == -1)
-            printf("До %d: нет пути (-1)\n", i + 1);
+            printf("До %d: нет пути\n", i + 1);
         else
             printf("До %d: %d\n", i + 1, dist[i]);
     }
 }
 
-//Поиск расстояний BFSD (матрица + queue)
+// Поиск расстояний BFSD
 void bfsd_mat(GraphMat* g, int start, int* dist, int show) {
     for (int i = 0; i < g->N; i++) dist[i] = -1;
 
@@ -149,7 +150,7 @@ void bfsd_mat(GraphMat* g, int start, int* dist, int show) {
     }
 }
 
-//Поиск расстояний BFSD (списки смежности + queue)
+// Поиск расстояний BFSD списки смежности
 void bfsd_list(GraphList* g, int start, int* dist, int show) {
     for (int i = 0; i < g->N; i++) dist[i] = -1;
 
@@ -181,7 +182,7 @@ void bfsd_list(GraphList* g, int start, int* dist, int show) {
     }
 }
 
-// Рекурсивный DFS для поиска кратчайших расстояний (матрица)
+// Рекурсивный DFS для поиска кратчайших расстояний
 void dfs_dist_mat_rec(GraphMat* g, int v, int cur_dist, int* dist) {
     for (int i = 0; i < g->N; i++) {
         if (g->mat[v][i] == 1) {
@@ -225,6 +226,34 @@ void dfs_dist_list(GraphList* g, int start, int* dist, int show) {
         printf("\n");
         print_dist(start, dist, g->N);
     }
+}
+
+
+void print_dist_matrix_bfs(GraphMat* g) {
+    int* row = (int*)malloc(g->N * sizeof(int));
+    printf("\nМатрица расстояний (обход в ширину):\n    ");
+    for (int j = 0; j < g->N; j++) printf("%3d", j + 1);
+    for (int i = 0; i < g->N; i++) {
+        bfsd_mat(g, i, row, 0);
+        printf("\n%3d ", i + 1);
+        for (int j = 0; j < g->N; j++) printf("%3d", row[j]);
+    }
+    printf("\n");
+    free(row);
+}
+
+
+void print_dist_matrix_dfs(GraphMat* g) {
+    int* row = (int*)malloc(g->N * sizeof(int));
+    printf("\nМатрица расстояний (обход в глубину):\n    ");
+    for (int j = 0; j < g->N; j++) printf("%3d", j + 1);
+    for (int i = 0; i < g->N; i++) {
+        dfs_dist_mat(g, i, row, 0);
+        printf("\n%3d ", i + 1);
+        for (int j = 0; j < g->N; j++) printf("%3d", row[j]);
+    }
+    printf("\n");
+    free(row);
 }
 
 void compare_time(int p) {
@@ -291,11 +320,13 @@ int main() {
         printf("5. Расстояния BFSD по спискам смежности\n");
         printf("6. Расстояния через DFS по матрице\n");
         printf("7. Расстояния через DFS по спискам смежности\n");
-        printf("8. Сравнить время работы BFS и DFS\n");
-        printf("9. Изменить вероятность ребра\n");
+        printf("8. Матрица расстояний по матрице (ширина)\n");
+        printf("9. Матрица расстояний по матрице (глубина)\n");
+        printf("10. Сравнить время работы BFS и DFS\n");
+        printf("11. Изменить вероятность ребра\n");
         printf("0. Выход\n");
 
-        int choice = input("Выберите пункт: ", 0, 9);
+        int choice = input("Выберите пункт: ", 0, 11);
 
         if (choice == 0) {
             free_mat(&gMat);
@@ -310,7 +341,7 @@ int main() {
             continue;
         }
 
-        if (gMat.N == 0 && choice >= 2 && choice <= 7) {
+        if (gMat.N == 0 && choice >= 2 && choice <= 9) {
             printf("Сначала сгенерируйте граф (пункт 1)!\n");
             continue;
         }
@@ -357,10 +388,18 @@ int main() {
             }
 
             case 8:
-                compare_time(p);
+                print_dist_matrix_bfs(&gMat);
                 break;
 
             case 9:
+                print_dist_matrix_dfs(&gMat);
+                break;
+
+            case 10:
+                compare_time(p);
+                break;
+
+            case 11:
                 p = input("Вероятность ребра (0-100): ", 0, 100);
                 break;
         }
