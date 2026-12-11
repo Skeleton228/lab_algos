@@ -4,23 +4,19 @@
 #include <time.h>
 #include <windows.h>
 
-// ==========================================
-// 1. ДИНАМИЧЕСКИЕ СТРУКТУРЫ ГРАФОВ
-// ==========================================
 
-// Структура 1: Граф на основе матрицы смежности
+
 typedef struct {
     int N;
     int** mat;
 } GraphMat;
 
-// Узел для списков смежности
+
 typedef struct ListNode {
     int vertex;
     struct ListNode* next;
 } ListNode;
 
-// Структура 2: Граф на основе списков смежности
 typedef struct {
     int N;
     ListNode** array;
@@ -47,10 +43,6 @@ int pop(struct node** top) {
     return popped;
 }
 
-
-// ==========================================
-// УТИЛИТЫ И ОЧИСТКА ПАМЯТИ
-// ==========================================
 
 int input(const char* msg, int min, int max) {
     int val;
@@ -93,10 +85,6 @@ void free_list(GraphList* g) {
     g->N = 0;
 }
 
-
-// ==========================================
-// 3. АЛГОРИТМЫ ОБХОДА
-// ==========================================
 
 void dfs_mat_rec(GraphMat* g, int v, int* vis, int* order, int* idx) {
     vis[v] = 1;
@@ -153,11 +141,53 @@ void dfs_iterative(GraphMat* g, int start) {
     free(vis);
     free(order);
 }
+            
+void dfs_list_iterative(GraphList* g, int start) {
+    int* vis = (int*)calloc(g->N, sizeof(int));
+    int* order = (int*)malloc(g->N * sizeof(int));
+    int idx = 0;
+    struct node* top = NULL;
+    for (int i = 0; i < g->N; i++) {
+        int v = (start + i) % g->N;
+        if (vis[v]) continue;
+
+        push(&top, v);
+        while (top != NULL) {
+            int cur = pop(&top);
+            if (vis[cur]) continue;
+
+            vis[cur] = 1;
+            order[idx++] = cur;
+            int deg = 0;
+            ListNode* curr = g->array[cur];
+            while (curr != NULL) {
+                deg++;
+                curr = curr->next;
+            }
+            if (deg > 0) {
+                int* neighbors = (int*)malloc(deg * sizeof(int));
+                int k = 0;
+                curr = g->array[cur];
+                while (curr != NULL) {
+                    neighbors[k++] = curr->vertex;
+                    curr = curr->next;
+                }
+                for (int m = deg - 1; m >= 0; m--) {
+                    if (!vis[neighbors[m]]) {
+                        push(&top, neighbors[m]);
+                    }
+                }
+                free(neighbors);
+            }
+        }
+    }
+    print_order("Нерекурсивный обход (списки смежности):", order, idx);
+
+    free(vis);
+    free(order);
+}
 
 
-// ==========================================
-// ГЛАВНОЕ МЕНЮ
-// ==========================================
 int main() {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
@@ -170,10 +200,10 @@ int main() {
     while (1) {
         printf("\n========== ЛАБОРАТОРНАЯ РАБОТА №7 ==========\n");
         printf("1. Создать случайный граф\n2. Вывести матрицу\n3. Рекурсивный обход (матрица)\n");
-        printf("4. Обход по спискам смежности\n5. Нерекурсивный обход (стек)\n");
-        printf("6. Вывести динамические списки\n7. Вероятность ребра\n0. Выход\n");
+        printf("4. Обход по спискам смежности\n5. Нерекурсивный обход (матрица стек)\n6. Нерекурсивный обход (списки стек)\n");
+        printf("7. Вывести динамические списки\n8. Вероятность ребра\n0. Выход\n");
 
-        int choice = input("Выберите пункт: ", 0, 7);
+        int choice = input("Выберите пункт: ", 0, 8);
         if (choice == 0) {
             free_mat(&gMat);
             free_list(&gList);
@@ -245,32 +275,43 @@ int main() {
                 start = input("Старт (1-N): ", 1, gMat.N) - 1;
                 vis = (int*)calloc(gMat.N, sizeof(int));
                 order = (int*)malloc(gMat.N * sizeof(int));
-                
+                clock_t t1 = clock();
                 dfs_mat_rec(&gMat, start, vis, order, &idx);
-                for (int i = 0; i < gMat.N; i++) if (!vis[i]) dfs_mat_rec(&gMat, i, vis, order, &idx);
-                
+                clock_t t2 = clock();
                 print_order("Рекурсивный обход (матрица):", order, gMat.N);
+                printf("Время выполнения: %.3f мс\n", (double)(t2 - t1) * 1000.0 );
                 free(vis); free(order);
                 break;
 
             case 4:
-                start = input("Старт (1-N): ", 1, gMat.N) - 1;
-                vis = (int*)calloc(gMat.N, sizeof(int));
-                order = (int*)malloc(gMat.N * sizeof(int));
-                
+                start = input("Старт (1-N): ", 1, gList.N) - 1;
+                vis = (int*)calloc(gList.N, sizeof(int));
+                order = (int*)malloc(gList.N * sizeof(int));
+                t1 = clock();
                 dfs_list_rec(&gList, start, vis, order, &idx);
-                for (int i = 0; i < gMat.N; i++) if (!vis[i]) dfs_list_rec(&gList, i, vis, order, &idx);
-                
-                print_order("Рекурсивный обход (динамические списки):", order, gMat.N);
+                t2 = clock();
+                print_order("Рекурсивный обход (динамические списки):", order, gList.N);
+                printf("Время выполнения: %.3f мс\n", (double)(t2 - t1) * 1000.0 );
                 free(vis); free(order);
                 break;
 
             case 5:
                 start = input("Старт (1-N): ", 1, gMat.N) - 1;
+                t1 = clock();
                 dfs_iterative(&gMat, start);
+                t2 = clock();
+                printf("Время выполнения: %.3f мс\n", (double)(t2 - t1) * 1000.0 );
                 break;
 
             case 6:
+                start = input("Старт (1-N): ", 1, gList.N) - 1;
+                t1 = clock();
+                dfs_list_iterative(&gList, start);
+                t2 = clock();
+                printf("Время выполнения: %.3f мс\n", (double)(t2 - t1) * 1000.0);
+                break;
+
+            case 7:
                 printf("\nПоказать динамические списки :\n");
                 for (int i = 0; i < gList.N; i++) {
                     printf("%d: ", i + 1);
@@ -284,7 +325,7 @@ int main() {
                 }
                 break;
 
-            case 7:
+            case 8:
                 p = input("Вероятность (0-100): ", 0, 100);
                 break;
         }
