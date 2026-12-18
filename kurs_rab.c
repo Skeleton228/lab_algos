@@ -11,7 +11,7 @@
 typedef struct {
     int n;
     int directed;
-    int adj[MAX_VERTICES][MAX_VERTICES]; /* 0 - нет ребра, иначе вес ребра */
+    int adj[MAX_VERTICES][MAX_VERTICES];
 } Graph;
 
 typedef struct {
@@ -63,7 +63,7 @@ static void print_graph_to(FILE *out, const Graph *g) {
     int i, j;
     fprintf(out, "\nТип графа: %s\n", g->directed ? "ориентированный" : "неориентированный");
     fprintf(out, "Количество вершин: %d\n", g->n);
-    fprintf(out, "Матрица весов (0 = нет ребра):\n      ");
+    fprintf(out, "Матрица весов:\n      ");
     for (j = 0; j < g->n; ++j) fprintf(out, "%5d", j + 1);
     fputc('\n', out);
     for (i = 0; i < g->n; ++i) {
@@ -329,9 +329,9 @@ static int run_tests(void) {
 
 static void show_menu(void) {
     printf("\n==================================================\n");
-    printf("   АЛГОРИТМ БЕЛЛМАНА — ФОРДА (КРАТЧАЙШИЕ ПУТИ)\n");
+    printf("           АЛГОРИТМ ФОРДА — БЕЛЛМАНА\n");
     printf("==================================================\n");
-    printf("1. Пример реализации (демонстрационный граф)\n");
+    printf("1. Демонстрационный граф\n");
     printf("2. Найти кратчайшие пути от начальной вершины\n");
     printf("3. Проверить наличие цикла отрицательного веса\n");
     printf("4. Сгенерировать случайный граф\n");
